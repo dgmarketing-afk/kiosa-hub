@@ -52,6 +52,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .num{font-variant-numeric:tabular-nums}
 .code{font-family:var(--f-body);font-weight:700;letter-spacing:.1em;font-variant-numeric:tabular-nums slashed-zero;color:var(--brass);font-size:12px}
 .zh{font-family:var(--f-zh)}
+/* Chinese removed from the back office (Dec 2026): data kept, hidden */
+.zh,[data-aud="zh"],option[value="zh"]{display:none!important}
 .cn{font-family:var(--f-zh);font-weight:400;letter-spacing:.08em;color:var(--muted)}
 .sect h3 span,legend span{letter-spacing:.06em;text-transform:none;font-weight:400;color:var(--muted);font-family:var(--f-zh)}
 
@@ -210,6 +212,21 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tbl tr:last-child td{border-bottom:0}
 .tbl td.r,.tbl th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tbl tbody tr{cursor:pointer}.tbl tbody tr:hover td{background:var(--bg)}
+.sum-tbl{min-width:1080px;font-size:14px}.sum-tbl td.code{white-space:nowrap}.sum-tbl td.sz .sep{display:none}.sum-tbl td.pc{min-width:280px}.sum-tbl td.sz{white-space:nowrap}
+.sum-th{width:112px;padding-right:4px!important}.sum-img{width:104px;height:74px;border-radius:12px;overflow:hidden;background:var(--raised);display:grid;place-items:center;position:relative}
+.sum-img img{width:100%;height:100%;object-fit:cover;display:block}.sum-img span{font-family:Georgia,serif;letter-spacing:.14em;font-size:10px;color:var(--muted)}
+.sum-img b{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;font-weight:600;border-radius:999px;padding:1px 7px}
+.sum-card .sum-cover{margin:-16px -16px 14px;height:190px;border-radius:16px 16px 0 0;overflow:hidden;background:var(--raised);display:grid;place-items:center;position:relative}.sum-card .sum-cover img{width:100%;height:100%;object-fit:cover}
+.sum-card .sum-cover b{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:600;border-radius:999px;padding:3px 10px}.sum-tbl td{padding:14px 10px}.sum-tbl .nm{font-weight:600;font-size:15px;line-height:1.35}.sum-tbl .sub2{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.4}
+.sum-tbl .big{font-size:15px;font-weight:600}.sum-grp td{background:var(--raised);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;cursor:default;padding:9px 10px}
+.sum-chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);white-space:nowrap}
+.sum-cards{display:none}
+.sum-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:560px){.sum-hint{display:block!important}}
+.sum-hint{display:none;font-size:12.5px;color:var(--muted);margin:0 0 8px}
+@media (max-width:1px){.sum-card{background:var(--surface,#fff);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.sum-card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0 0;font-size:14px}.sum-card dt{color:var(--muted)}.sum-card dd{margin:0;text-align:right;font-weight:600}}
+@media print{header.top,.nav,#sumPrint,.searchrow,.savebar,.toast{display:none!important}main:not(#view-sum){display:none!important}#view-sum{display:block!important}.sum-tbl-wrap{display:block!important;overflow:visible}.sum-cards{display:none!important}.sum-tbl{min-width:0;font-size:10.5px}.sum-tbl td{padding:7px 6px}body{background:#fff}.pagehead .lede{font-size:11px}}
 .late{color:var(--red);font-weight:700}
 .muted{color:var(--muted)}
 
@@ -861,6 +878,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <div class="brand"><span class="mark">KIOSA</span><small>Back Office</small></div>
     <nav class="nav" role="tablist">
       <button role="tab" data-view="dash" aria-selected="true">Overview</button>
+      <button role="tab" data-view="sum" aria-selected="false">Summary</button>
       <button role="tab" data-view="hub" aria-selected="false">Listings</button>
       <button role="tab" data-view="guide" aria-selected="false">Code</button>
       <button role="tab" data-view="clients" aria-selected="false" id="navClients" hidden>Clients</button>
@@ -877,6 +895,19 @@ button,input,select,textarea{font:inherit;color:inherit}
       <button class="btn" id="xlsBtn2" hidden>Reports · Excel</button>
     </div>
     <div class="dash" id="dash"><div class="empty"><h3>Loading the overview</h3><p>Figures are calculated from every property in the system.</p></div></div>
+  </div>
+</main>
+
+<!-- ============ SUMMARY ============ -->
+<main id="view-sum" hidden>
+  <div class="wrap">
+    <div class="pagehead">
+      <div><div class="eyebrow">Summary · Team only</div><div class="h1">Every property on one page</div><p class="lede">The key facts of each property for quick reference in meetings. Tap a row for the full details. Internal figures: do not show this page to clients.</p></div>
+      <div class="dactions"><button class="btn" id="sumPrint" type="button">Print / PDF</button></div>
+    </div>
+    <div class="searchrow" style="margin-top:0"><div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sq" autocomplete="off" placeholder="Search code, name or location"></div>
+      <label class="sum-chk"><input type="checkbox" id="sumClosed"> Show sold and leased</label></div>
+    <div id="sumBody" style="padding-block:22px 72px"></div>
   </div>
 </main>
 
@@ -970,7 +1001,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog"></aside>
 <div class="selbar" id="selbar" hidden><div class="wrap">
   <b id="selCount">0 selected</b>
-  <select id="selAud" aria-label="Audience"><option value="client">Thai client (Thai)</option><option value="en">International client (English)</option><option value="zh">Chinese client (Chinese)</option><option value="sale">Sales team</option><option value="agent">Co-Agent</option></select>
+  <select id="selAud" aria-label="Audience"><option value="client">Thai</option><option value="en">English</option><option value="sale">Sales team</option><option value="agent">Co-Agent</option></select>
   <button class="btn" id="selCopy">Copy all</button>
   <button class="btn ghost" id="selCancel">Cancel</button>
 </div></div>
@@ -1174,7 +1205,8 @@ function dealLedger(d,cur,rentDeal){
 function show(v){
   if((v==="settings"||v==="clients")&&!canEdit)v="dash";
   view=v;
-  for(const k of ["dash","hub","guide","clients","settings"])$("#view-"+k).hidden=k!==v;
+  for(const k of ["dash","sum","hub","guide","clients","settings"])$("#view-"+k).hidden=k!==v;
+  if(v==="sum")renderSummary();
   if(v==="clients")renderClients();
   document.querySelectorAll(".nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.view===v));
   $("#savebar").hidden=!(v==="settings"&&settingsDirty);
@@ -1293,6 +1325,7 @@ $("#selCopy").onclick=()=>{
 
 /* ---------- dashboard ---------- */
 function renderDash(){
+  if(view==="sum")renderSummary();
   const el=$("#dash");
   if(!db){el.innerHTML=`<div class="empty"><h3>Database not connected</h3><p>Please sign in again.</p></div>`;return}
   if(!canEdit){el.innerHTML=`<div class="empty"><h3>This page is for the KIOSA team only</h3></div>`;return}
@@ -1373,6 +1406,56 @@ $("#dash").addEventListener("click",e=>{
   const r=e.target.closest("[data-open]");if(r)openDrawer(r.dataset.open);
 });
 
+/* ---------- summary (one page, team only) ---------- */
+function sumRow(l){
+  const cur=l.currency||"THB",sell=dK(l)!=="R";
+  const price=sell?(l.price?money(l.price,cur):"–"):(l.rentPrice?money(l.rentPrice,cur)+" / mo":"–");
+  const unit=unitOk(l)?`${num(l.unitPrice)} / ${UNITB[l.unitBasis][1]}`:"";
+  const low=sell&&l.minPrice?money(l.minPrice,cur):"";
+  const lowUnit=sell&&l.unitMinPrice&&UNITB[l.unitBasis]?`${num(l.unitMinPrice)} / ${UNITB[l.unitBasis][1]}`:"";
+  const lowNote=l.commType==="margin"&&low?"Owner's net price":"";
+  const at=apprTotal(l),ratio=at&&l.price?(l.price/at).toFixed(1)+"× appraisal":"";
+  const appr=l.apprUnit?`${num(l.apprUnit)} / ${apprB(l)[1]}`:"";
+  const comm=!sell?`${l.rentCommMonths??config.defaultRentMonths} mo rent`:l.commType==="margin"?"Margin":l.commType==="fixed"?(l.commValue?short(l.commValue,cur):"Fixed"):`${l.commValue??config.defaultCommPct}%`;
+  const c=commission(l,{price:l.price,rent:l.rentPrice,mode:sell?"sale":"rent",coAgent:false});
+  const sizeL=[l.land,l.area?num(l.area)+" sq.m.":"",l.beds?l.beds+" bed":""].filter(Boolean),size=sizeL.join(" · ")||"–";
+  const loc=[zOf(l),l.locationEn||l.location].filter(Boolean).join(" · ");
+  return {cur,sell,price,unit,low,lowUnit,lowNote,ratio,appr,comm,c,size,sizeL,loc};
+}
+function sumPic(l,cls){const n=(l.photos||[]).length;return n?`<div class="${cls}"><img src="${photoUrl(l.photos[0])}" alt="" loading="lazy" onerror="this.remove()">${n>1?`<b>${n}</b>`:""}</div>`:`<div class="${cls}"><span>KIOSA</span></div>`}
+function renderSummary(){
+  const el=$("#sumBody");if(!el)return;
+  if(!db||!canEdit){el.innerHTML=`<div class="empty"><h3>This page is for the KIOSA team only</h3></div>`;return}
+  const q=($("#sq").value||"").trim().toLowerCase(),showC=$("#sumClosed").checked;
+  let L=listings.filter(l=>showC||!CLOSED.includes(l.status));
+  if(q)L=L.filter(l=>[l.code,l.name,l.nameEn,l.location,l.locationEn,l.project,l.projectEn,zOf(l)].join(" ").toLowerCase().includes(q));
+  if(!L.length){el.innerHTML=`<div class="empty"><h3>No matching property</h3><p>Clear the search, or tick “Show sold and leased”.</p></div>`;return}
+  const order=Object.keys(STATUS);
+  L.sort((a,b)=>order.indexOf(a.status)-order.indexOf(b.status)||(a.seq||0)-(b.seq||0));
+  const groups=[];for(const l of L){const g=groups.at(-1);if(g&&g.s===l.status)g.items.push(l);else groups.push({s:l.status,items:[l]})}
+  const rows=groups.map(g=>`<tr class="sum-grp"><td colspan="8">${esc(EN.status[g.s]||g.s)} · ${g.items.length}</td></tr>`+g.items.map(l=>{const x=sumRow(l);return `<tr data-open="${esc(l.id)}">
+    <td class="sum-th">${sumPic(l,"sum-img")}</td>
+    <td class="code">${esc(l.code)}<div style="margin-top:8px"><span class="pill ${aK(l)==="K"?"private":"open"}">${aK(l)==="K"?"KIOSA only":"Co-Agent"}</span></div>${leadsOf(l.id).length?`<div class="sub2">${leadsOf(l.id).length} interested</div>`:""}</td>
+    <td class="pc"><div class="nm">${esc(nm(l))}</div>${l.name&&l.name!==nm(l)?`<div class="sub2">${esc(l.name)}</div>`:""}<div class="sub2">${esc(x.loc)}</div></td>
+    <td class="ty">${esc(EN.type[l.type]||"")}<div class="sub2">${esc(EN.deal[l.deal]||"")}</div></td>
+    <td class="sz">${x.sizeL.length?x.sizeL.map(esc).join('<span class="sep"> · </span><br>'):"–"}</td>
+    <td class="r ask"><div class="big">${esc(x.price)}</div>${x.unit?`<div class="sub2">${esc(x.unit)}</div>`:""}</td>
+    <td class="r low">${x.low?`<div class="big">${esc(x.low)}</div>${x.lowUnit?`<div class="sub2">${esc(x.lowUnit)}</div>`:""}${x.lowNote?`<div class="sub2">${esc(x.lowNote)}</div>`:""}`:`<span class="muted">Not set</span>`}</td>
+    <td class="r cm">${esc(x.comm)}<div class="sub2">KIOSA ~${esc(short(toTHB(x.c.kiosa,x.cur),"THB"))}</div></td>
+  </tr>`}).join("")).join("");
+  const cards=L.map(l=>{const x=sumRow(l);return `<button class="sum-card" data-open="${esc(l.id)}">${sumPic(l,"sum-cover")}<div class="code">${esc(l.code)} · <span class="pill ${l.status}">${esc(EN.status[l.status]||"")}</span></div><div class="cname" style="margin-top:6px">${esc(nm(l))}</div><div class="cloc">${esc(x.loc)}</div>
+    <dl><dt>Asking · ราคาขาย</dt><dd>${esc(x.price)}${x.unit?`<br><small class="muted">${esc(x.unit)}</small>`:""}</dd><dt>Lowest · ต่ำสุด</dt><dd>${x.low?esc(x.low)+(x.lowUnit?`<br><small class="muted">${esc(x.lowUnit)}</small>`:"")+(x.lowNote?`<br><small class="muted">${esc(x.lowNote)}</small>`:""):"Not set"}</dd><dt>Size</dt><dd>${esc(x.size)}</dd><dt>Commission</dt><dd>${esc(x.comm)}</dd><dt>Access</dt><dd>${aK(l)==="K"?"KIOSA only":"Co-Agent"}</dd></dl></button>`}).join("");
+  el.innerHTML=`<p class="sum-hint">Pinch to zoom in, or turn the phone sideways for larger text.</p><div class="tbl-wrap sum-tbl-wrap"><table class="tbl sum-tbl"><thead><tr><th></th><th>Code</th><th>Property</th><th>Type</th><th>Size</th><th class="r">Asking price<br><span style="letter-spacing:0;text-transform:none;font-weight:500">ราคาขาย</span></th><th class="r">Lowest price<br><span style="letter-spacing:0;text-transform:none;font-weight:500">ราคาต่ำสุดที่ขายได้</span></th><th class="r">Commission</th></tr></thead><tbody>${rows}</tbody></table></div><div class="sum-cards">${cards}</div>
+  <p class="muted" style="font-size:12.5px;margin-top:14px">${L.length} propert${L.length===1?"y":"ies"} · As of ${new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}</p>`;
+  fitSummary();
+}
+function fitSummary(){const w=document.querySelector(".sum-tbl-wrap"),t=document.querySelector(".sum-tbl");if(!w||!t)return;t.style.zoom="";
+  const need=t.scrollWidth,have=w.clientWidth;if(need>have+1)t.style.zoom=String(Math.max(.3,have/need))}
+addEventListener("resize",()=>{if(view==="sum")fitSummary()});
+$("#sumBody").addEventListener("click",e=>{const r=e.target.closest("[data-open]");if(r)openDrawer(r.dataset.open)});
+$("#sq").addEventListener("input",renderSummary);$("#sumClosed").addEventListener("change",renderSummary);
+$("#sumPrint").onclick=()=>window.print();
+
 /* ---------- drawer ---------- */
 function showDrawer(html){const d=$("#drawer");d.innerHTML=html;d.hidden=false;$("#scrim").hidden=false;d.scrollTop=0;document.body.style.overflow="hidden"}
 function closeDrawer(){$("#drawer").hidden=true;$("#scrim").hidden=true;openId=null;document.body.style.overflow=""}
@@ -1421,15 +1504,14 @@ function openDrawer(id){
         <h2 class="dtitle">${esc(nm(l))}</h2>
         <div class="cloc" style="margin-top:4px">${esc(zOf(l))}${l.country!=="TH"?", "+esc(cName(l.country)):""}${loc?" · "+esc(loc):""}</div>
       </div>
-      <div class="links"><button class="btn primary" id="broBtn" style="padding:8px 14px">Client brochure · PDF / image</button><button class="btn" data-ck style="padding:8px 14px">Document checklist · PDF</button>${links}${l.mapUrl?`<button class="btn" id="copyMap" style="padding:8px 14px">Copy map link</button>`:""}</div>
+      <div class="links"><button class="btn primary" id="broBtn" style="padding:8px 14px">Client brochure · PDF / image</button>${links}${l.mapUrl?`<button class="btn" id="copyMap" style="padding:8px 14px">Copy map link</button>`:""}</div>
       <div class="seg-mini">${ORDER.map(k=>`<span><b>${l[k]}</b>${esc(k==="zone"?zOf(l):k==="country"?cName(l.country):SEG[k].map[l[k]])}</span>`).join("")}</div>
       <dl class="facts">${facts.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
       <div class="sect"><h3>Share</h3>
         <div class="share">
           <div class="tabs" style="align-self:flex-start" id="audTabs">
-            <button data-aud="client" aria-selected="true">Thai client</button>
+            <button data-aud="client" aria-selected="true">Thai</button>
             <button data-aud="en" aria-selected="false">English</button>
-            <button data-aud="zh" aria-selected="false">Chinese client</button>
             <button data-aud="sale" aria-selected="false">Sales team</button>
             <button data-aud="agent" aria-selected="false">Co-Agent</button>
           </div>
@@ -1628,7 +1710,7 @@ const TYPE3=k=>[TH.type[k],EN.type[k],ZH.type[k]];
 const DEAL3=k=>[TH.deal[k],EN.deal[k],ZH.deal[k]];
 const COUNTRY3=k=>[cName(k,"th"),cName(k,"en"),cName(k,"zh")];
 let broState=null;
-const langsOf=m=>m==="all"?["en","th","zh"]:[m];
+const langsOf=m=>m==="all"?["en","th"]:[m];
 /* per-language text field; in 3-language mode a missing translation is skipped, in single mode it falls back to Thai */
 function fieldL(l,base,lang,fallback){const v=lang==="th"?l[base]:l[base+(lang==="en"?"En":"Zh")];return v||(fallback?l[base]:"")}
 const linesOf=s=>(s||"").split("\n").map(x=>x.trim()).filter(Boolean);
@@ -2160,7 +2242,7 @@ function drawBro(){
   const pages=broPagesHtml(l,o),n=(pages.match(/<section/g)||[]).length;
   $("#bro").innerHTML=`<div class="bro-bar">
       <div class="ttl">Brochure <small>${esc(l.code)} · ${n} page${n===1?"":"s"}</small></div>
-      <div class="tabs" id="broLang">${[["all","3 languages"],["en","English"],["zh","中文"],["th","Thai"]].map(([k,t])=>`<button data-l="${k}" aria-selected="${st.lang===k}">${t}</button>`).join("")}</div>
+      <div class="tabs" id="broLang">${[["all","Thai + English"],["en","English"],["th","Thai"]].map(([k,t])=>`<button data-l="${k}" aria-selected="${st.lang===k}">${t}</button>`).join("")}</div>
       <div class="tabs" id="broTheme" aria-label="Design">${BTHEMES.map(([k,t])=>`<button data-t="${k}" aria-selected="${st.theme===k}">${t}</button>`).join("")}</div>
       <label><input type="checkbox" id="broPrice" ${st.price?"checked":""}> Show price</label>
       <label><input type="checkbox" id="broCode" ${st.code?"checked":""}> Show code</label>
@@ -2199,7 +2281,7 @@ async function renderBroCanvases(onlyFirst){
 async function exportBro(kind){
   const st=broState,l=st.l,btns=["#broPdf","#broPng","#broCopy"].map(x=>$(x));
   btns.forEach(b=>b&&(b.disabled=true));toast(kind==="pdf"?"Building PDF…":"Building image…");
-  const base=`KIOSA-${l.code}-${st.lang==="all"?"TH-EN-ZH":st.lang.toUpperCase()}`;
+  const base=`KIOSA-${l.code}-${st.lang==="all"?"TH-EN":st.lang.toUpperCase()}`;
   try{
     if(kind==="pdf"){
       await loadScript(LIB.pdf);
@@ -2404,7 +2486,7 @@ function openForm(l){
   l=l||{country:"TH",zone:"B",source:"C",type:"H",deal:"S",access:"K",status:"available",currency:"THB",commType:"pct",commValue:config.defaultCommPct,commMin:config.defaultCommMinPct,rentCommMonths:config.defaultRentMonths,seq:nextSeq,photos:[]};
   const v=vault[l.id]||{};
   let photos=[...(l.photos||[])];
-  const sel=(k,grp,lab)=>`<label>${lab}<select id="f_${k}"><option value="">– Not specified –</option>${Object.entries(ENUM[grp]).map(([v,t])=>`<option value="${v}" ${l[k]===v?"selected":""}>${t[1]} · ${t[2]}</option>`).join("")}</select></label>`;
+  const sel=(k,grp,lab)=>`<label>${lab}<select id="f_${k}"><option value="">– Not specified –</option>${Object.entries(ENUM[grp]).map(([v,t])=>`<option value="${v}" ${l[k]===v?"selected":""}>${t[1]} · ${t[0]}</option>`).join("")}</select></label>`;
   const F=(id,label,val,type="text",cls="",ph="")=>`<label class="${cls}">${label}<input id="f_${id}" type="${type}" value="${esc(val??"")}" ${ph?`placeholder="${esc(ph)}"`:""} ${type==="number"?'inputmode="decimal" step="any"':""}></label>`;
   const M3=(b,lab,area,ph="")=>area?`<label class="full">${lab} (source)<textarea id="f_${b}" ${ph?`placeholder="${esc(ph)}"`:""}>${esc(l[b]||"")}</textarea></label><label>${lab} · English<textarea id="f_${b}En">${esc(l[b+"En"]||"")}</textarea></label><label class="zh">${lab} · Chinese<textarea id="f_${b}Zh">${esc(l[b+"Zh"]||"")}</textarea></label>`:`${F(b,lab+" (source)",l[b],"text","full",ph)}${F(b+"En",lab+" · English",l[b+"En"],"text","full")}${F(b+"Zh",lab+" · Chinese",l[b+"Zh"],"text","full zh")}`;
   const GUIDE={H:"Houses and villas: bedrooms and bathrooms; floors; parking; service and staff areas; garden and pool; furniture and equipment included; renovation history; structural or maintenance information; project facilities and common fees.",V:"Houses and villas: bedrooms and bathrooms; floors; parking; service and staff areas; garden and pool; furniture and equipment included; renovation history; structural or maintenance information; project facilities and common fees.",C:"Condominiums and penthouses: unit area and measurement source; floor; aspect and view; balcony; room configuration; parking entitlement; shared facilities; common fees and outstanding charges; occupancy; ownership eligibility checks.",L:"Land: title and surveyed area; plot shape, frontage and depth; boundary evidence; ground level and condition; road frontage and legal access; road width and rights; utilities; zoning and development restrictions verified to date; easements or recorded constraints.",B:"Commercial buildings and offices: area by floor; gross versus lettable area; entrances and circulation; parking; lifts; building services and capacity; permitted use and approvals; condition; existing tenants; lease expiry schedule and maintenance obligations. Hotels and income properties: room count and mix, occupancy, operator, licences, revenue and expense records, staffing, FF&E, lease commitments, capex."};
@@ -2436,7 +2518,7 @@ function openForm(l){
           <label>Status<select id="f_status">${Object.entries(STATUS).map(([k,t])=>`<option value="${k}" ${l.status===k?"selected":""}>${t}</option>`).join("")}</select></label>
         </fieldset>
         <fieldset><legend>Essentials</legend>
-          <p class="help">These are the source fields (Thai). Enter the checked English and Chinese text under “Full profile”.</p>
+          <p class="help">These are the source fields (Thai). Enter the checked English text under “Full profile”.</p>
           ${F("name","Property name (source) *",l.name,"text","full")}
           ${F("tagline","One-line tagline (source)",l.tagline,"text","full","A short line that sells the home")}
           ${F("project","Project / estate (source)",l.project)}
@@ -2774,7 +2856,7 @@ $("#addBtn").onclick=()=>openForm(null);
 /* ---------- excel export ---------- */
 /* ---------- reports (Excel) ---------- */
 const RPT={
-  listings:{t:"Property report",d:"Every detail of each property except photos: codes, prices, commission terms, size, ownership, all descriptions in Thai / English / Chinese, profile text, nearby places and site notes.",file:"KIOSA-Property-Report"},
+  listings:{t:"Property report",d:"Every detail of each property except photos: codes, prices, commission terms, size, ownership, all descriptions in Thai / English, profile text, nearby places and site notes.",file:"KIOSA-Property-Report"},
   sales:{t:"Sales report",d:"Closed and in-progress deals: buyer, closing price, discount, how KIOSA earned, commission, margin, transfer costs, Co-Agent and Sales shares, what the company keeps, plus a monthly summary.",file:"KIOSA-Sales-Report"},
   crm:{t:"CRM report",d:"Clients and the properties they are interested in: source, Sale in charge, stage, last contact, purchases, plus a summary by stage, source and property.",file:"KIOSA-CRM-Report"}};
 const DEAL_ST=["reserved","transfer","sold","rented"];
@@ -2836,6 +2918,7 @@ function openExport(kind){
 const closeDateOf=l=>l.closedDate||l.transferDate||null;
 /* builds a sheet from [header, value(row,x), format, width] columns */
 function sheetOf(COLS,rows,ctx){
+  COLS=COLS.filter(c=>!/Chinese|\(ZH\)|中文/.test(c[0]));
   const NUM="#,##0",DEC="#,##0.00";
   const aoa=[COLS.map(c=>c[0])];
   for(const r of rows){const x=ctx?ctx(r):{};aoa.push(COLS.map(c=>{const v=c[1](r,x);return v===undefined||v===false?"":v}))}
@@ -3003,7 +3086,7 @@ if($("#xlsBtn3"))$("#xlsBtn3").onclick=()=>openExport("crm");
 /* ---------- settings ---------- */
 let draft={...config}, settingsDirty=false;
 const SFIELDS=[
-  ["s-company","Company & contact","Appears at the end of messages to Thai, international and Chinese clients, and to Co-Agents.",[
+  ["s-company","Company & contact","Appears at the end of messages to Thai and international clients, and to Co-Agents.",[
     ["companyName","Company name","text"],["phone","Phone","text"],["lineId","LINE ID","text"],["wechat","WeChat ID","text"],["email","Email","text"],
     ["contactEn","Closing line · English","text","full"],["contactZh","Closing line · Chinese","text","full zh"],["contactTh","Closing line · Thai clients","text","full"]]],
   ["s-comm","Commission & split","Defaults for new properties and for any property without its own percentage.",[
@@ -3011,8 +3094,8 @@ const SFIELDS=[
     ["defaultRentMonths","Rental commission (months)","number"],["salePctOwner","Sales share % · owner-direct properties","number"],["salePctConsign","Sales share % · consignments and developer projects","number"]]],
   ["s-agent","Co-Agent","Terms attached to messages for outside Co-Agents.",[
     ["defaultCoAgentPct","Co-Agent share % of commission (default)","number"],["agentPayDays","Pay Co-Agents within (days after transfer)","number"],["agentTerms","Viewing terms","textarea","full"]]],
-  ["s-fx","Exchange rates","Used to convert Japanese prices to baht and to show yuan in Chinese messages. Update to the latest rate yourself.",[
-    ["jpyRate","1 JPY = THB","number"],["cnyRate","1 CNY = THB","number"],["showCnyForZh","Show the yuan equivalent in Chinese messages","check","full"]]],
+  ["s-fx","Exchange rates","Used to convert Japanese prices to baht. Update to the latest rate yourself.",[
+    ["jpyRate","1 JPY = THB","number"]]],
   ["s-private","Private sales","Shown on the last page of every brochure: the advisor's direct contact, viewing registration and confidentiality notice.",[
     ["advisorName","Advisor name","text"],["advisorTitle","Advisor title","text"],["advisorPhone","Advisor direct line","text"],["advisorEmail","Advisor email","text"],
     ["viewingUrl","Viewing registration link (shown as a QR code)","text","full"],["heliDefault","Offer helicopter site tours by default","check","full"],
@@ -3037,7 +3120,7 @@ function renderSettings(){
   `<section class="sblock" id="s-data"><h2>Data</h2><p>${listings.length} properties in total · ${ex} sample${clients.some(c=>c.example)?` · ${clients.filter(c=>c.example).length} sample clients (deleted with the sample properties)`:""}</p>
     <div class="dactions">${ex?`<button class="btn danger" type="button" id="delEx">Delete all sample properties</button>`:'<span class="muted">No sample properties left.</span>'}</div>
     <div class="warn" id="delExConfirm" hidden style="margin-top:12px">Permanently delete ${ex} sample properties? Real listings are not affected. <button class="btn danger" type="button" id="delExYes">Delete</button></div></section>
-  <section class="sblock"><h2>Message preview</h2><p>How messages look with the current settings, before you save.</p><div class="three"><textarea id="pvEn" readonly ${ta}></textarea><textarea id="pvZh" class="zh" readonly ${ta}></textarea><textarea id="pvTh" readonly ${ta}></textarea></div></section>`;
+  <section class="sblock"><h2>Message preview</h2><p>How messages look with the current settings, before you save.</p><div class="three" style="grid-template-columns:1fr 1fr"><textarea id="pvEn" readonly ${ta}></textarea><textarea id="pvZh" class="zh" readonly ${ta}></textarea><textarea id="pvTh" readonly ${ta}></textarea></div></section>`;
   preview();
   if($("#delEx")){$("#delEx").onclick=()=>$("#delExConfirm").hidden=false;$("#delExYes").onclick=async()=>{
     try{for(const l of listings.filter(x=>x.example)){await db.collection("listings").doc(l.id).delete();await db.collection("vault").doc(l.id).delete().catch(()=>{})}for(const x of interests.filter(x=>x.example))await db.collection("interests").doc(x.id).delete().catch(()=>{});for(const c of clients.filter(x=>x.example))await db.collection("clients").doc(c.id).delete().catch(()=>{});toast("Sample data deleted");renderSettings()}catch(err){toast("Couldn't delete: "+(err.message||err.code))}}}
