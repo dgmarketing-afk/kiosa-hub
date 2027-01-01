@@ -186,6 +186,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .panel .sub{font-size:12.5px;color:var(--muted);margin:0 0 16px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.pager{display:flex;gap:6px;justify-content:center;margin-top:12px}.pager button{min-width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:var(--raised);font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}.pager button[aria-current="true"]{background:var(--head);border-color:var(--head);color:#fff}
+.sales-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:14px}.sales-head h3{margin:0}
+.sales-filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sales-filter select,.sales-filter input{font:inherit;font-size:14px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--raised);color:var(--ink)}
+.sales .money{margin-bottom:16px}.sales .money b.hl{color:var(--brass)}
 .money{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
 .money div{background:var(--raised);padding:18px 20px;min-width:0}
 .money small{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);font-weight:700}
@@ -880,8 +884,8 @@ button,input,select,textarea{font:inherit;color:inherit}
       <button role="tab" data-view="dash" aria-selected="true">Overview</button>
       <button role="tab" data-view="sum" aria-selected="false">Summary</button>
       <button role="tab" data-view="hub" aria-selected="false">Listings</button>
-      <button role="tab" data-view="guide" aria-selected="false">Code</button>
       <button role="tab" data-view="clients" aria-selected="false" id="navClients" hidden>Clients</button>
+      <button role="tab" data-view="guide" aria-selected="false">Code</button>
       <button role="tab" data-view="settings" aria-selected="false" id="navSettings" hidden>Settings</button>
     </nav>
   </div>
@@ -891,7 +895,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <main id="view-dash">
   <div class="wrap">
     <div class="pagehead">
-      <div><div class="eyebrow">Portfolio Overview</div><div class="h1">The portfolio at a glance</div><p class="lede" id="asof">Every figure updates the moment a property's status changes.</p></div>
+      <div><div class="eyebrow" style="font-size:clamp(26px,4vw,40px);letter-spacing:.06em;line-height:1.15;margin-bottom:8px">Portfolio Overview</div><p class="lede" id="asof">Every figure updates the moment a property's status changes.</p></div>
       <button class="btn" id="xlsBtn2" hidden>Reports · Excel</button>
     </div>
     <div class="dash" id="dash"><div class="empty"><h3>Loading the overview</h3><p>Figures are calculated from every property in the system.</p></div></div>
@@ -1324,6 +1328,35 @@ $("#selCopy").onclick=()=>{
 };
 
 /* ---------- dashboard ---------- */
+let handPage=1;
+let salesPeriod=(()=>{try{const x=JSON.parse(localStorage.getItem("kiosa_salesPeriod"));return x&&["month","year","all","range"].includes(x.mode)?x:{mode:"month"}}catch{return {mode:"month"}}})();
+const dayLocal=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const ymOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+function salesRange(){const n=new Date(),p=salesPeriod;
+  if(p.mode==="all")return {test:()=>true,label:"All time"};
+  if(p.mode==="range"){const f=p.from||"",t=p.to||"";const fm=d=>d?fmtDate(d):"…";return {test:d=>!!d&&(!f||d>=f)&&(!t||d<=t),label:`${fm(f)} – ${fm(t)}`}}
+  if(p.mode==="year"){const y=String(n.getFullYear());return {test:d=>!!d&&d.startsWith(y),label:"This year · "+y}}
+  let ym=ymOf(n);if(p.mode==="last"){const d=new Date(n.getFullYear(),n.getMonth()-1,15);ym=ymOf(d)}else if(p.mode==="pick"&&p.ym)ym=p.ym;
+  const lab=new Date(ym+"-15").toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+  return {test:d=>!!d&&d.startsWith(ym),label:(p.mode==="month"?"This month · ":p.mode==="last"?"Last month · ":"")+lab,ym}}
+function salesPanel(portfolio){
+  const r=salesRange(),closedAll=listings.filter(l=>l.status==="sold"||l.status==="rented");
+  const deals=closedAll.filter(l=>r.test(l.closedDate)).sort((a,b)=>(b.closedDate||"").localeCompare(a.closedDate||""));
+  const D=deals.map(l=>[l,dealTHB(l)]),tot=f=>D.reduce((a,[,d])=>a+(d[f]||0),0);
+  const value=tot("value"),kiosa=tot("kiosa"),sale=tot("sale"),keep=kiosa-sale;
+  const sold=D.filter(([,d])=>!d.rentDeal).length,leased=D.length-sold;
+  const p=salesPeriod,today7=ymOf(new Date());
+  return `<div class="panel sales"><div class="sales-head"><div><h3>Sales performance · ${esc(r.label)}</h3><p class="sub">Closed deals (sold / leased) counted by closing date · amounts in THB</p></div>
+    <div class="sales-filter"><select id="spMode" aria-label="Period">${[["month","This month"],["year","This year"],["all","All time"],["range","Choose dates"]].map(([k,t])=>`<option value="${k}" ${p.mode===k?"selected":""}>${t}</option>`).join("")}</select>
+    ${p.mode==="range"?`<input type="date" id="spFrom" value="${esc(p.from||"")}" aria-label="From"><span class="muted">to</span><input type="date" id="spTo" value="${esc(p.to||dayLocal())}" aria-label="To">`:""}</div></div>
+    <div class="money">
+      <div><small>Portfolio value · มูลค่าทรัพย์ในมือ</small><b>${mil(portfolio)}</b><span>Asking value of properties in hand, today</span></div>
+      <div><small>Sales value · ยอดขาย</small><b>${mil(value)}</b><span>${D.length} deal${D.length===1?"":"s"} closed in this period</span></div>
+      <div><small>KIOSA commission · KIOSA ได้</small><b class="hl">${mil(kiosa)}</b><span>After Co-Agent share</span></div>
+    </div>
+    ${D.length?`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Closed</th><th>Code</th><th>Property</th><th class="r">Sale price</th><th class="r">KIOSA commission</th><th class="r">Sales</th></tr></thead><tbody>
+    ${D.map(([l,d])=>`<tr data-open="${esc(l.id)}"><td>${fmtDate(l.closedDate)}</td><td class="code">${esc(l.code)}</td><td>${esc(nm(l))}</td><td class="r">${mil(d.value)}${d.rentDeal?"/mo":""}</td><td class="r">${mil(d.kiosa)}</td><td class="r">${mil(d.sale)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted" style="margin:0">No deals closed in this period. A deal appears here when a property is set to “Sold / transferred” or “Leased” with a closing date.</p>`}
+  </div>`}
 function renderDash(){
   if(view==="sum")renderSummary();
   const el=$("#dash");
@@ -1361,12 +1394,7 @@ function renderDash(){
       <div class="pipe" role="img" aria-label="Status mix">${pipe}</div>
       <div class="legend-row">${Object.keys(STATUS).map(s=>`<span><i class="sw s-${s}"></i>${STATUS[s]} <b>${cnt[s]}</b></span>`).join("")}</div>
     </div>
-    <div class="money">
-      <div><small>Portfolio Value</small><b>${mil(portfolio)}</b><span>Asking value of properties in hand (THB)</span></div>
-      <div><small>Pipeline Commission</small><b>${mil(pendKiosa)}</b><span>Commission due from reserved + pending transfer</span></div>
-      <div><small>Sales Payout Pending</small><b>${mil(pendSale)}</b><span>Sales team share still to pay</span></div>
-      <div><small>Closed Commission</small><b>${mil(doneKiosa)}</b><span>From closed deals · Sales ${mil(doneSale)}</span></div>
-    </div>
+    ${salesPanel(portfolio)}
     <div class="panel"><h3>Pending transfer · ${tr.length}</h3><p class="sub">Sorted by transfer date. Overdue dates show in red.</p>
       ${tr.length?`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Code</th><th>Property</th><th class="r">Closing price</th><th class="r">KIOSA commission</th><th class="r">Transfer date</th></tr></thead><tbody>
       ${tr.map(l=>{const d=dealTHB(l);const late=l.transferDate&&l.transferDate<t0;return `<tr data-open="${l.id}"><td class="code">${esc(l.code)}</td><td>${esc(nm(l))}</td><td class="r">${mil(d.value)}</td><td class="r">${mil(d.kiosa)}</td><td class="r ${late?"late":""}">${fmtDate(l.transferDate)}${late?" · overdue":""}</td></tr>`}).join("")}</tbody></table></div>`:'<p class="muted" style="margin:0">Nothing is pending transfer. Set a property to “Pending transfer” from its detail panel.</p>'}
@@ -1376,7 +1404,7 @@ function renderDash(){
       const avg=known.length?known.reduce((a,[,n])=>a+n,0)/known.length:null;
       const cl=closed.map(monthsOn).filter(n=>n!=null),avgC=cl.length?cl.reduce((a,n)=>a+n,0)/cl.length:null;
       const bk={a:0,b:0,c:0,d:0};known.forEach(([,n])=>bk[ageBucket(n)]++);const mx=Math.max(1,...Object.values(bk));
-      const top=known.slice().sort((a,b)=>b[1]-a[1]).slice(0,8);
+      const top=known.slice().sort((a,b)=>b[1]-a[1]);if(handPage>Math.ceil(top.length/3))handPage=1;
       const yr=new Date().getFullYear(),months=Array.from({length:12},(_,i)=>{const d=new Date(yr,new Date().getMonth()-11+i,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")});
       const per=Object.fromEntries(months.map(m=>[m,0]));listings.forEach(l=>{if(l.listedMonth in per)per[l.listedMonth]++});const pmx=Math.max(1,...Object.values(per));
       return `<div class="panel"><h3>Time on market</h3><p class="sub">Counted from the month each property was taken in${unk?` · ${unk} propert${unk===1?"y has":"ies have"} no listed month yet`:""}</p>
@@ -1391,7 +1419,7 @@ function renderDash(){
             <div style="display:flex;align-items:flex-end;gap:4px;height:70px">${months.map(m=>`<div title="${fmtMonth(m)}: ${per[m]}" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%"><span style="font-size:10px;color:var(--muted)">${per[m]||""}</span><i style="display:block;width:100%;height:${per[m]/pmx*48}px;min-height:${per[m]?3:1}px;background:${per[m]?"var(--head)":"var(--line)"};border-radius:3px 3px 0 0"></i></div>`).join("")}</div>
             <div style="display:flex;gap:4px;font-size:9.5px;color:var(--muted);margin-top:4px">${months.map(m=>`<span style="flex:1;text-align:center">${new Date(m+"-01T00:00:00").toLocaleDateString("en-GB",{month:"narrow"})}</span>`).join("")}</div></div>
           <div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>Property in hand</th><th class="r">Listed</th><th class="r">On market</th></tr></thead><tbody>
-            ${top.length?top.map(([l,n])=>`<tr data-open="${l.id}"><td><span class="code">${esc(l.code)}</span><br>${esc(nm(l))}</td><td class="r">${fmtMonth(l.listedMonth)}</td><td class="r ${n>=12?"late":""}">${agoTxt(n)}</td></tr>`).join(""):`<tr><td colspan="3" class="muted">Add the listed month to each property under Edit details.</td></tr>`}</tbody></table></div>
+            ${top.length?top.slice((handPage-1)*3,handPage*3).map(([l,n])=>`<tr data-open="${l.id}"><td><span class="code">${esc(l.code)}</span><br>${esc(nm(l))}</td><td class="r">${fmtMonth(l.listedMonth)}</td><td class="r ${n>=12?"late":""}">${agoTxt(n)}</td></tr>`).join(""):`<tr><td colspan="3" class="muted">Add the listed month to each property under Edit details.</td></tr>`}</tbody></table>${top.length>3?`<div class="pager">${Array.from({length:Math.ceil(top.length/3)},(_,i)=>`<button type="button" data-hp="${i+1}" aria-current="${handPage===i+1}">${i+1}</button>`).join("")}</div>`:""}</div>
         </div></div>`})()}
     ${crmPanel(inHand)}
     <div class="panel"><h3>Recently closed</h3><p class="sub">Sold / transferred and leased</p>
@@ -1400,7 +1428,13 @@ function renderDash(){
     </div>`;
   $("#asof").textContent=`As of ${new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})} · Amounts in THB (Japanese properties converted at the rate in Settings)`;
 }
+$("#dash").addEventListener("change",e=>{
+  if(e.target.id==="spMode"){salesPeriod={...salesPeriod,mode:e.target.value};if(salesPeriod.mode==="range"&&!salesPeriod.from){const n=new Date();salesPeriod.from=ymOf(n)+"-01";salesPeriod.to=dayLocal()}}
+  else if(e.target.id==="spFrom"||e.target.id==="spTo"){salesPeriod={...salesPeriod,mode:"range",[e.target.id==="spFrom"?"from":"to"]:e.target.value}}else return;
+  try{localStorage.setItem("kiosa_salesPeriod",JSON.stringify(salesPeriod))}catch{}
+  renderDash()});
 $("#dash").addEventListener("click",e=>{
+  const hp=e.target.closest("[data-hp]");if(hp){handPage=Number(hp.dataset.hp);renderDash();return}
   const g=e.target.closest("[data-goto]");
   if(g){for(const k in filt)filt[k]=null;if(g.dataset.goto!=="inhand")filt.status=g.dataset.goto;renderFilters();renderGrid();show("hub");return}
   const r=e.target.closest("[data-open]");if(r)openDrawer(r.dataset.open);
